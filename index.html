@@ -657,9 +657,15 @@ async function cloudInsert(payload){
 async function cloudWrite(fn){
   if(!state.cloudReady){ toast('云端未连接，请检查网络后刷新','err'); return false; }
   state.pending++; setSyncUI('loading','提交中');
-  try{ await fn(); return true; }
+  let ok=false;
+  try{ await fn(); ok=true; return true; }
   catch(e){ console.warn('cloudWrite:',e && e.message); toast('提交失败：'+friendlyErr(e),'err'); return false; }
-  finally{ state.pending--; setTimeout(()=>cloudPull(true),0); }
+  finally{ state.pending--; setTimeout(()=>cloudPull(true),0); if(ok) scheduleRefreshAfterWrite(); }
+}
+/* 写入后短时补拉：覆盖本机同步器写回 MES 明细的时间窗口，使明细自动更新 */
+function scheduleRefreshAfterWrite(){
+  wakeLocalSync();
+  [2500, 6000, 12000].forEach(ms=>setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, ms));
 }
 async function cloudPull(silent){
   if(!state.cloudReady || state.syncing || state.pending>0) return false;
@@ -1091,6 +1097,7 @@ function switchView(v){
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.view===v));
   document.querySelector('.stats').classList.toggle('hidden', v==='settings');
   window.scrollTo({top:0,behavior:'instant'});
+  if(v==='list') cloudPull(true);
 }
 function bind(){
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
