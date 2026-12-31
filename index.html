@@ -637,17 +637,22 @@ function initCloud(){
 function friendlyErr(e){
   if(!e) return '未知错误';
   const m=String(e.message||e);
-  if(/fetch|network|Failed|timeout/i.test(m)) return '网络连接异常';
+  if(/fetch|network|Failed|timeout|abort/i.test(m)) return '网络连接异常';
   if(String(e.code||'').includes('42501')) return '无权限操作';
   return m;
 }
+function fetchT(url,opts,ms){
+  const ctl=new AbortController();
+  const t=setTimeout(()=>ctl.abort(), ms||12000);
+  return fetch(url,Object.assign({signal:ctl.signal},opts||{})).finally(()=>clearTimeout(t));
+}
 async function cloudSelect(){
-  const r=await fetch(supaUrl('/rest/v1/'+TABLE+'?select=*&order=id.asc&limit=10000'),{headers:supaHeaders()});
+  const r=await fetchT(supaUrl('/rest/v1/'+TABLE+'?select=*&order=id.asc&limit=10000'),{headers:supaHeaders()});
   if(!r.ok) throw new Error('读取失败 HTTP '+r.status+' '+(await r.text()).slice(0,160));
   return await r.json();
 }
 async function cloudInsert(payload){
-  const r=await fetch(supaUrl('/rest/v1/'+TABLE),{
+  const r=await fetchT(supaUrl('/rest/v1/'+TABLE),{
     method:'POST',
     headers:supaHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),
     body:JSON.stringify(payload)
@@ -665,7 +670,7 @@ async function cloudWrite(fn){
 /* 写入后短时补拉：覆盖本机同步器写回 MES 明细的时间窗口，使明细自动更新 */
 function scheduleRefreshAfterWrite(){
   wakeLocalSync();
-  [2500, 6000, 12000].forEach(ms=>setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, ms));
+  [3500, 10000].forEach(ms=>setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, ms));
 }
 async function cloudPull(silent){
   if(!state.cloudReady || state.syncing || state.pending>0) return false;
@@ -817,16 +822,22 @@ async function addVehicles(text){
   const fresh=items.filter(x=>!existing.has(x.key));
   if(!fresh.length){ toast('这些车辆都已在清单中'); return 0; }
   const operator=getOperator();
+  const tmpRows=fresh.map((x,i)=>({ id:-(Date.now()+i), action:'add', entry_key:x.key, model:x.model, body_no:x.bodyNo, operator, created_at:new Date().toISOString() }));
+  state.rows=state.rows.concat(tmpRows); rebuildFromRows(); saveLocal(); renderAll();
   const ok=await cloudWrite(async()=>{
     for(const x of fresh){
       await cloudInsert({ action:'add', entry_key:x.key, model:x.model, body_no:x.bodyNo, operator });
     }
   });
+  if(!ok){
+    const tmpIds=new Set(tmpRows.map(r=>r.id));
+    state.rows=state.rows.filter(r=>!tmpIds.has(r.id)); rebuildFromRows(); saveLocal(); renderAll();
+  }
   if(ok) toast('已加入 '+fresh.length+' 台'+(items.length>fresh.length?'（跳过重复 '+(items.length-fresh.length)+' 台）':''),'ok');
   return ok?fresh.length:0;
 }
 async function cloudDeleteKeys(keys){
-  const r=await fetch(supaUrl('/rest/v1/rpc/pt_delete_keys'),{
+  const r=await fetchT(supaUrl('/rest/v1/rpc/pt_delete_keys'),{
     method:'POST',
     headers:supaHeaders({'Content-Type':'application/json'}),
     body:JSON.stringify({keys:keys})
