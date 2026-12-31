@@ -1,0 +1,42 @@
+# 每 3 天 ping 一次 Supabase，防止免费项目因连续 7 天无请求而自动暂停
+# 同时更新一次 keepalive 时间戳，保持仓库活跃，避免 GitHub 60 天无活动自动停用定时任务
+# 连接信息直接读取公开的 config.js（anon key 本就是公开值），无需配置 Secrets
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: '17 2 */3 * *'   # UTC 02:17，每 3 天（北京时间 10:17）
+  workflow_dispatch:          # 支持手动触发测试
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase REST
+        run: |
+          set -e
+          URL=$(python3 -c "import re;print(re.search(r\"supabaseUrl:\s*'([^']+)'\",open('config.js').read()).group(1))")
+          KEY=$(python3 -c "import re;print(re.search(r\"supabaseAnonKey:\s*'([^']+)'\",open('config.js').read()).group(1))")
+          echo "Pinging $URL ..."
+          curl -fsS --max-time 30 \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/pt_log?select=id&limit=1"
+          echo "Ping OK at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+      - name: Touch keepalive timestamp
+        run: |
+          date -u +%Y-%m-%dT%H:%M:%SZ > keepalive.txt
+          git config user.name "keepalive-bot"
+          git config user.email "keepalive-bot@users.noreply.github.com"
+          git add keepalive.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: keepalive $(date -u +%Y-%m-%d)"
+            git push
+          fi
