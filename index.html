@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="preconnect" href="https://ylwkakywrcgomzgdllqm.supabase.co" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>优先转序车辆管理平台</title>
@@ -659,7 +663,8 @@ async function cloudWrite(fn){
 }
 async function cloudPull(silent){
   if(!state.cloudReady || state.syncing || state.pending>0) return false;
-  state.syncing=true; setSyncUI('loading','同步中');
+  state.syncing=true;
+  if(!state.entries.size || !silent) setSyncUI('loading','同步中');
   try{
     state.rows=await cloudSelect();
     rebuildFromRows();
@@ -996,6 +1001,7 @@ function renderRecords(){
     </div>`).join('');
 }
 function renderAll(){
+  if(state.rows.length && !state.entries.size){ try{ rebuildFromRows(); }catch(e){} }
   $('syncDate').textContent='数据时间：'+mesSyncDate();
   $('mesDirVal').textContent=state.mesDir||DEFAULT_MES_DIR;
   renderStats(); renderModelSelect(); renderFilterChips(); renderList(); renderRecords();
@@ -1224,7 +1230,6 @@ function bind(){
 loadLocal(); bind(); renderAll(); applySyncInterval();
 if(initCloud()) cloudPull(false);
 wakeLocalSync();
-setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, 1200);
 </script>
 </body>
 </html>
