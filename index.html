@@ -533,7 +533,7 @@ const LS = {
 };
 const state = {
   cloud: null, cloudReady: false, syncing: false, pending: 0, syncTimer: 0,
-  rows: [], entries: new Map(), mes: new Map(), mesAll: new Map(), records: [],
+  rows: [], entries: new Map(), mes: new Map(), records: [],
   meta: { stationOrder: [], models: [], mesRows: 0, mesFile: '', mesTime: '' },
   view: 'list', selectedModel: '', filterModel: 'ALL', search: '', onlyUnmatched: false,
   nickname: '', models: DEFAULT_MODELS.slice(), syncMs: 60000, mesDir: '',
@@ -662,7 +662,6 @@ async function cloudPull(silent){
   state.syncing=true; setSyncUI('loading','同步中');
   try{
     state.rows=await cloudSelect();
-    await loadMesSnapshot(state.rows);
     rebuildFromRows();
     setSyncUI('ok','已同步'); hideBanner(); state.lastSync=nowStr(); $('lastSyncText').textContent='最近同步：'+state.lastSync;
     saveLocal(); renderAll();
@@ -680,27 +679,6 @@ function applySyncInterval(){
   $('syncFreqVal').textContent=syncFreqLabel(state.syncMs);
 }
 
-async function loadMesSnapshot(rows){
-  let last=null;
-  for(const r of rows){ if(r.action==='mesdata' && r.meta_station_order) last=r; }
-  if(!last){ state.mesAll=new Map(); return; }
-  try{
-    const bin=atob(String(last.meta_station_order));
-    const bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-    const ds=new DecompressionStream('gzip');
-    const txt=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text();
-    const obj=JSON.parse(txt);
-    const m=new Map();
-    for(const k of Object.keys(obj)){
-      const v=obj[k];
-      m.set(k,{ station:String(v.station||''), stationOrder:Number(v.station_order),
-        wo:String(v.wo||''), extColor:String(v.ext_color||''), reportDate:String(v.report_date||''),
-        mesFile:String(last.mes_file||'') });
-    }
-    state.mesAll=m;
-  }catch(e){ console.warn('loadMesSnapshot:',e && e.message); state.mesAll=new Map(); }
-}
 /* ================= 事件流重放（append-only） ================= */
 function rebuildFromRows(){
   const entries=new Map(), mes=new Map(), hiddenRec=new Set(), records=[];
@@ -755,8 +733,7 @@ function currentVehicles(){
   const list=[];
   for(const e of state.entries.values()){
     if(e.deleted) continue;
-    let m=state.mesAll.get(e.key);
-    if(!m || !m.station){ m=state.mes.get(e.key) || m; }
+    const m=state.mes.get(e.key);
     list.push({
       ...e,
       matched: !!(m && m.station),
