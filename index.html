@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>优先转序车辆管理平台</title>
+<style>
+:root{
+  --bg:#f2f5fa; --surface:#ffffff; --surface-2:#f7f9fc; --border:#e4eaf3;
+  --text:#0f172a; --text-2:#475569; --text-3:#94a3b8;
+  --primary:#2563eb; --primary-2:#1d4ed8; --primary-soft:#eff6ff; --primary-border:#bfdbfe;
+  --accent:#0891b2; --accent-soft:#ecfeff; --accent-border:#a5f3fc;
+  --ok:#15803d; --ok-soft:#dcfce7; --ok-border:#86efac;
+  --bad:#b91c1c; --bad-soft:#fee2e2; --bad-border:#fca5a5;
+  --warn:#b45309; --warn-soft:#fef3c7; --warn-border:#fcd34d;
+  --shadow:0 2px 12px rgba(15,23,42,.055); --shadow-lg:0 12px 32px rgba(15,23,42,.14);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --surface:#142034; --surface-2:#1b2a42; --border:#2b3d59;
+  --text:#eaf0fa; --text-2:#a9bad2; --text-3:#7186a5;
+  --primary:#3b82f6; --primary-2:#2563eb; --primary-soft:#1b335c; --primary-border:#2f5595;
+  --accent:#22d3ee; --accent-soft:#123b46; --accent-border:#1c6070;
+  --ok:#4ade80; --ok-soft:#123626; --ok-border:#296b49;
+  --bad:#f87171; --bad-soft:#3d1e24; --bad-border:#8d3843;
+  --warn:#fbbf24; --warn-soft:#3d2e14; --warn-border:#8a6522;
+  --shadow:0 2px 14px rgba(0,0,0,.32); --shadow-lg:0 12px 32px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.45;overscroll-behavior-y:contain}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.02em}
+.hidden{display:none!important}
+svg{display:block}
+
+/* ---------- 顶部 ---------- */
+header{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border);
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  box-shadow:0 1px 8px rgba(15,23,42,.03)}
+.h-row{display:flex;align-items:center;gap:10px;max-width:960px;margin:0 auto}
+.logo{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.logo svg{width:22px;height:22px}
+.h-title{font-size:16px;font-weight:800;letter-spacing:.01em;line-height:1.2}
+.h-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.icon-btn{height:34px;min-width:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);
+  display:grid;place-items:center;color:var(--text-2);padding:0 8px;font-size:12px;font-weight:600}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:17px;height:17px}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:99px;
+  font-size:11px;font-weight:700;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok-border);white-space:nowrap}
+.sync-pill.loading{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-border)}
+.sync-pill.error{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-border)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.sync-pill.loading .sync-dot{animation:blink .9s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- 主体 ---------- */
+main{max-width:960px;margin:0 auto;padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+.card-head{display:flex;align-items:center;gap:7px;margin:0 0 12px}
+.card-head h2{font-size:14px;font-weight:800;margin:0}
+.card-head .badge{font-size:11px;color:var(--text-3);font-weight:600}
+.card-head svg{width:17px;height:17px;color:var(--primary)}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:12px 8px;
+  text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.stat-num.c1{color:var(--primary)}.stat-num.c2{color:var(--ok)}
+.stat-label{font-size:11px;color:var(--text-3);margin-top:3px;font-weight:600}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:10px 14px;
+  font-weight:700;font-size:14px;transition:filter .15s,transform .1s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px;flex:none}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;
+  box-shadow:0 6px 18px rgba(37,99,235,.28)}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary.big{width:100%;padding:15px;font-size:16px;border-radius:13px;min-height:52px}
+.btn-block{width:100%;min-height:44px;font-size:14px;border-radius:11px;padding:10px 14px}
+.btn-ghost{background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+.btn-sm{padding:6px 10px;font-size:11.5px;border-radius:8px;min-height:30px}
+.btn-danger{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-border)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ---------- 明细表（Excel 风格） ---------- */
+.toolbar{display:flex;gap:8px;margin-bottom:8px}
+.search-box{flex:1;display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);
+  border-radius:11px;padding:0 11px;height:38px;box-shadow:var(--shadow)}
+.search-box svg{width:16px;height:16px;color:var(--text-3);flex:none}
+.search-box input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:13px}
+.filter-toggle{height:38px;padding:0 11px;border-radius:11px;background:var(--surface);border:1px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text-2);display:flex;align-items:center;gap:5px;flex:none;box-shadow:var(--shadow)}
+.filter-toggle.on{background:var(--bad-soft);border-color:var(--bad-border);color:var(--bad)}
+.filter-chips{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 8px;scrollbar-width:none}
+.filter-chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;height:27px;padding:0 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+  font-size:11.5px;font-weight:700;color:var(--text-2)}
+.fchip.on{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary)}
+
+.table-wrap{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--border);
+  border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.veh-table{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font-size:12.5px}
+.veh-table thead th{position:sticky;top:0;z-index:3;background:var(--surface-2);color:var(--text-2);
+  font-weight:800;text-align:left;padding:10px 8px;border-bottom:2px solid var(--border);white-space:nowrap}
+.veh-table tbody td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+.veh-table tbody tr:last-child td{border-bottom:none}
+.veh-table tbody tr.unmatched td{background:linear-gradient(90deg,var(--bad-soft),transparent 70%)}
+.veh-table tbody tr.soff td{background:var(--accent-soft)}
+.veh-table tbody tr:hover td{filter:brightness(.985)}
+.col-model{width:62px}.col-body{width:82px}.col-station{width:68px}.col-wo{width:146px}
+.col-ext{width:58px}.col-date{width:100px}.col-remark{width:210px}
+.t-model{display:inline-block;color:var(--primary);background:var(--primary-soft);font-weight:800;
+  padding:2px 6px;border-radius:5px;font-size:11.5px}
+.t-station{display:inline-block;font-weight:800;padding:2px 7px;border-radius:5px;
+  background:var(--primary);color:#fff;font-size:11.5px}
+tr.soff .t-station{background:var(--ok)}
+tr.unmatched .t-station{background:var(--bad-soft);color:var(--bad);border:1px dashed var(--bad-border)}
+.t-soff{font-size:10px;font-weight:800;color:var(--ok);margin-left:5px}
+.t-empty{color:var(--text-3)}
+.remark-cell{display:flex;align-items:center;gap:4px}
+.cell-remark{flex:1;min-width:0;border:1px solid transparent;background:var(--surface-2);
+  border-radius:7px;padding:6px 8px;font-size:12px;outline:none}
+.cell-remark:focus{border-color:var(--primary);background:var(--surface)}
+
+.empty{text-align:center;padding:44px 20px;color:var(--text-3)}
+.empty svg{width:64px;height:64px;margin:0 auto 12px;opacity:.5}
+.empty h3{font-size:15px;color:var(--text-2);margin:0 0 6px}
+.empty p{font-size:12px;margin:0}
+
+/* ---------- 录入 ---------- */
+.field-label{font-size:12px;font-weight:700;color:var(--text-2);margin:0 0 8px}
+.entry-row{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:2px solid var(--border);
+  border-radius:13px;padding:0 10px;height:56px;margin-bottom:12px;transition:border-color .15s,background .15s}
+.entry-row:focus-within{border-color:var(--primary);background:var(--surface)}
+.entry-model{display:inline-flex;align-items:center;gap:5px;flex:none;background:transparent;border:none;outline:none;
+  font-size:16px;font-weight:600;letter-spacing:.02em;padding:8px 4px;cursor:pointer;max-width:118px}
+.entry-model svg{width:14px;height:14px;color:var(--text-3);flex:none}
+.entry-sep{width:1px;height:24px;background:var(--border);flex:none}
+.entry-input{flex:1;min-width:0;border:none;background:transparent;outline:none;
+  font-size:16px;font-weight:600;letter-spacing:.02em}
+.entry-input::placeholder{font-size:14px;font-weight:500;color:var(--text-3);letter-spacing:0}
+.entry-clear{width:26px;height:26px;border-radius:50%;background:var(--border);color:var(--text-2);display:grid;place-items:center;font-size:15px;flex:none}
+
+.accordion-head{display:flex;align-items:center;gap:6px;width:100%;font-size:13px;font-weight:700;color:var(--text-2);padding:2px 0}
+.accordion-head svg{width:15px;height:15px;transition:transform .2s}
+.accordion-head.open svg{transform:rotate(180deg)}
+.accordion-head .tip{margin-left:auto;font-size:11px;font-weight:500;color:var(--text-3)}
+textarea{width:100%;border:1px solid var(--border);background:var(--surface-2);border-radius:11px;
+  padding:11px 12px;outline:none;resize:vertical;font-size:14px;line-height:1.5}
+textarea:focus{border-color:var(--primary);background:var(--surface)}
+.batch-tools{display:flex;align-items:center;gap:8px;margin-top:9px}
+.batch-status{font-size:11px;color:var(--primary);font-weight:600;margin-left:auto}
+.batch-preview{font-size:11px;color:var(--text-3);margin:8px 0 10px;min-height:16px}
+.batch-preview b{color:var(--primary)}
+
+.recent-list{display:flex;flex-direction:column;gap:7px;max-height:340px;overflow:auto}
+.recent-item{display:flex;align-items:center;gap:6px;padding:8px 9px;border-radius:11px;
+  background:var(--surface-2);border:1px solid var(--border)}
+.recent-item .info{flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer}
+.recent-item .info:active{opacity:.6}
+.recent-item .m{color:var(--primary);font-weight:700;font-size:13px}
+.recent-item .b{font-size:13px;font-weight:700}
+.recent-item .meta{font-size:11px;color:var(--text-3);margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-item .del{width:28px;height:28px;border-radius:8px;background:var(--bad-soft);color:var(--bad);
+  display:grid;place-items:center;flex:none}
+.recent-item .del svg{width:14px;height:14px}
+.recent-item .chk{width:18px;height:18px;accent-color:var(--primary);flex:none;cursor:pointer}
+.batch-del-bar{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+
+/* ---------- 设置 ---------- */
+.setting-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.setting-row:last-child{border-bottom:none;padding-bottom:0}
+.setting-row:first-child{padding-top:0}
+.setting-row .ico{width:34px;height:34px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;color:var(--primary);flex:none}
+.setting-row .ico svg{width:17px;height:17px}
+.setting-row .txt{flex:1;font-size:13.5px;font-weight:700}
+.setting-row .txt small{display:block;font-size:11px;color:var(--text-3);font-weight:500;margin-top:2px}
+.setting-row .val{font-size:12px;color:var(--text-2);font-weight:700;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setting-row .arrow{color:var(--text-3);font-size:16px}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:11px;background:var(--surface-2);
+  border:1px solid var(--border);font-size:14px;font-weight:700}
+.opt.on{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.opt .tick{margin-left:auto;font-size:15px}
+#modelOpts{gap:6px}
+#modelOpts .opt{font-size:12px;font-weight:700;padding:9px 13px;letter-spacing:.04em}
+#modelOpts .opt .tick{font-size:13px}
+
+/* ---------- 底部导航 ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surface);border-top:1px solid var(--border);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(15,23,42,.05)}
+.nav-inner{display:flex;max-width:960px;margin:0 auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:50px;border-radius:11px;color:var(--text-3);font-size:11px;font-weight:700;position:relative}
+.tab svg{width:21px;height:21px}
+.tab.on{color:var(--primary);background:var(--primary-soft)}
+.tab .cnt{position:absolute;top:3px;right:calc(50% - 26px);background:var(--bad);color:#fff;
+  font-size:9px;font-weight:800;min-width:16px;height:16px;padding:0 4px;border-radius:99px;display:grid;place-items:center}
+
+/* ---------- 弹层 ---------- */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.sheet{width:100%;max-width:560px;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg);animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet-bar{width:36px;height:4px;border-radius:99px;background:var(--border);margin:0 auto 14px}
+.sheet-title{font-size:15px;font-weight:800;margin:0 0 4px}
+.sheet-sub{font-size:12px;color:var(--text-3);margin-bottom:12px}
+.sheet-input{width:100%;border:1px solid var(--border);background:var(--surface-2);border-radius:11px;
+  padding:11px 12px;outline:none;font-size:15px}
+.sheet-input:focus{border-color:var(--primary);background:var(--surface)}
+.quick-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.qtag{padding:6px 10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);
+  font-size:11.5px;font-weight:600;color:var(--text-2)}
+.qtag:active{transform:scale(.95)}
+.sheet-actions{display:flex;gap:9px;margin-top:12px}
+.sheet-actions .btn{flex:1;min-height:44px}
+
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-12px);
+  z-index:80;background:#0f172a;color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;font-weight:600;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#b91c1c}
+.toast.ok{background:#15803d}
+.banner{display:none;background:var(--bad-soft);border:1px solid var(--bad-border);color:var(--bad);
+  border-radius:11px;padding:9px 12px;font-size:12px;font-weight:600;margin-bottom:10px}
+.banner.show{display:block}
+@media(min-width:600px){
+  main{padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+  .stats{gap:12px}
+  .stat{padding:16px 8px}
+  .stat-num{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-row">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11l4 4h3v6h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 7v10h2"/><path d="M14 11l2 2"/></svg>
+    </div>
+    <div>
+      <div class="h-title">优先转序车辆管理平台</div>
+      <div class="h-sub" id="syncDate">数据时间：—</div>
+    </div>
+    <div class="h-right">
+      <span class="sync-pill loading" id="syncPill"><span class="sync-dot"></span><span id="syncText">连接中</span></span>
+      <button class="icon-btn" id="btnTheme" title="切换深浅色" aria-label="切换深浅色">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="banner"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num c1" id="stTotal">0</div><div class="stat-label">优先车辆</div></div>
+    <div class="stat"><div class="stat-num c2" id="stSoff">0</div><div class="stat-label">已SOFF</div></div>
+  </div>
+
+  <!-- 明细页（首页） -->
+  <section class="view active" id="view-list">
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="inpSearch" placeholder="搜索车型 / 车身号 / W/O / 工位 / 备注">
+      </div>
+      <button class="filter-toggle" id="btnUnmatched">仅待匹配</button>
+    </div>
+    <div class="filter-chips" id="filterChips"></div>
+    <div class="table-wrap" id="tableWrap">
+      <table class="veh-table">
+        <thead><tr>
+          <th class="col-model">车型</th>
+          <th class="col-body">车身号</th>
+          <th class="col-station">工位</th>
+          <th class="col-wo">W/O</th>
+          <th class="col-ext">外色</th>
+          <th class="col-date">报告日期</th>
+          <th class="col-remark">备注</th>
+        </tr></thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+    <div class="empty hidden" id="listEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h8"/></svg>
+      <h3 id="emptyTitle">暂无优先转序车辆</h3>
+      <p id="emptyDesc">前往「录入」添加车型 + 车号</p>
+    </div>
+  </section>
+
+  <!-- 录入页 -->
+  <section class="view" id="view-entry">
+    <div class="card">
+      <div class="card-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.6L19 11"/><rect x="3" y="11" width="18" height="7" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+        <h2>车辆录入</h2>
+      </div>
+      <div class="field-label">车型 / 车号</div>
+      <div class="entry-row">
+        <button class="entry-model mono" id="btnModel" aria-label="选择车型">
+          <span id="selModelText">—</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <span class="entry-sep"></span>
+        <input class="entry-input mono" id="inpBody" type="text" inputmode="numeric" autocomplete="off" placeholder="6位车号，如 000134">
+        <button class="entry-clear hidden" id="btnClearBody" aria-label="清空">×</button>
+      </div>
+      <button class="btn btn-primary btn-block" id="btnAdd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        加入清单
+      </button>
+    </div>
+
+    <div class="card">
+      <button class="accordion-head" id="btnBatchToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        批量录入
+        <span class="tip">文字 / 图片粘贴</span>
+      </button>
+      <div id="batchBox" class="hidden" style="margin-top:10px">
+        <textarea id="inpBatch" rows="4" placeholder="粘贴车号清单，或直接粘贴截图自动识别车型与车号"></textarea>
+        <div class="batch-tools">
+          <button class="btn btn-ghost btn-sm" id="btnPickImage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            选择图片识别
+          </button>
+          <input type="file" id="inpImage" accept="image/*" class="hidden">
+          <span class="batch-status" id="ocrStatus"></span>
+        </div>
+        <div class="batch-preview" id="batchPreview">输入或粘贴图片后自动识别</div>
+        <button class="btn btn-primary btn-block" id="btnBatchAdd">批量加入</button>
+      </div>
+    </div>
+
+    <div class="card" id="recentCard">
+      <div class="card-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h2>录入记录</h2>
+        <span class="badge" id="recentCount">0</span>
+        <button class="btn btn-ghost btn-sm" id="btnBatchDelToggle" style="margin-left:auto">批量删除</button>
+      </div>
+      <div class="batch-del-bar hidden" id="batchDelBar">
+        <button class="btn btn-ghost btn-sm" id="btnSelAll">全选</button>
+        <button class="btn btn-danger btn-sm" id="btnDelSelected">删除选中</button>
+        <button class="btn btn-ghost btn-sm" id="btnCancelSel">取消</button>
+      </div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- 设置页 -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <div class="card-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        <h2>个人与显示</h2>
+      </div>
+      <div class="setting-row" id="rowNickname">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></div>
+        <div class="txt">我的昵称<small>用于录入与备注署名</small></div>
+        <span class="val" id="nicknameVal">—</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowSync">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 5.3"/><path d="M20 4v7h-7"/></svg></div>
+        <div class="txt">云端同步<small>自定义自动同步频次</small></div>
+        <span class="val" id="syncFreqVal">每 1 分钟</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowModels">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+        <div class="txt">车型设置<small>自定义录入下拉车型</small></div>
+        <span class="val" id="modelsVal">—</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowTheme">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+        <div class="txt">深浅色主题</div>
+        <span class="val" id="themeVal">浅色</span>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 5.3"/><path d="M20 4v7h-7"/></svg>
+        <h2>数据操作</h2>
+      </div>
+      <div class="setting-row" id="rowMesDir">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="txt">MES 数据地址<small>本机 MES 报表文件夹，修改后自动生效</small></div>
+        <span class="val" id="mesDirVal">—</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowRefresh">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 5.3"/><path d="M20 4v7h-7"/></svg></div>
+        <div class="txt">立即刷新云端<small id="lastSyncText">尚未同步</small></div>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowExport">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg></div>
+        <div class="txt">导出明细 CSV</div>
+        <span class="arrow">›</span>
+      </div>
+      <div class="setting-row" id="rowClearCache">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+        <div class="txt">清除本机缓存<small>仅清除本机离线数据，不影响云端</small></div>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <div class="nav-inner">
+    <button class="tab on" data-view="list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>明细</span>
+      <span class="cnt hidden" id="tabCount">0</span>
+    </button>
+    <button class="tab" data-view="entry">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.6L19 11"/><rect x="3" y="11" width="18" height="7" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>
+      <span>录入</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+  </div>
+</nav>
+
+<div class="mask" id="nicknameMask">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-title">我的昵称</div>
+    <div class="sheet-sub">用于录入与备注署名，仅保存在本机</div>
+    <input class="sheet-input" id="inpNickname" maxlength="16" placeholder="输入昵称">
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="btnNicknameCancel">取消</button>
+      <button class="btn btn-primary" id="btnNicknameSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="modelsMask">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-title">车型设置</div>
+    <div class="sheet-sub">用逗号、空格或换行分隔，如 DTF GVW GUB 6FW</div>
+    <textarea id="inpModels" rows="3" placeholder="DTF, GVW, GUB, 6FW"></textarea>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="btnModelsCancel">取消</button>
+      <button class="btn btn-primary" id="btnModelsSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mesDirMask">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-title">MES 数据地址</div>
+    <div class="sheet-sub">填写本机存放 MES 报表（InlineByOption_*.xlsx）的文件夹完整路径，保存后本机同步器将自动切换读取</div>
+    <input class="sheet-input" id="inpMesDir" placeholder="如 C:\Users\1307613\Desktop\滞留车" autocomplete="off" spellcheck="false">
+    <div class="quick-tags" style="margin-top:10px">
+      <button class="qtag" id="btnMesDirDefault">恢复默认地址</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="btnMesDirCancel">取消</button>
+      <button class="btn btn-primary" id="btnMesDirSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="syncMask">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-title">云端同步频次</div>
+    <div class="sheet-sub">设置自动拉取云端数据的时间间隔</div>
+    <div class="opt-list" id="syncOpts"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="btnSyncCancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="modelMask">
+  <div class="sheet">
+    <div class="sheet-bar"></div>
+    <div class="sheet-title">选择车型</div>
+    <div class="opt-list" id="modelOpts"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.min.js"></script>
+<script src="vendor/tesseract.min.js"></script>
+<script>
+/* ================= 云端配置（来自 config.js，Supabase 公开 anon key） ================= */
+const CFG = window.PT_CONFIG || {};
+const TABLE = 'pt_log';
+const DEFAULT_MODELS = ['DTF','GVW','GUB','6FW'];
+const DEFAULT_MES_DIR = 'C:\\Users\\1307613\\Desktop\\滞留车';
+const SYNC_OPTIONS = [60000, 300000, 600000, 1200000, 1800000, 3600000];
+/* OCR 改为本地 Tesseract.js，无需云端模型 */
+const $ = id => document.getElementById(id);
+
+/* ================= 状态 ================= */
+const LS = {
+  nickname: 'pt_nickname_v1',
+  theme: 'pt_theme_v1',
+  models: 'pt_models_v2',
+  syncMs: 'pt_sync_ms_v3',
+  cache: 'pt_cache_v3'
+};
+const state = {
+  cloud: null, cloudReady: false, syncing: false, pending: 0, syncTimer: 0,
+  rows: [], entries: new Map(), mes: new Map(), records: [],
+  meta: { stationOrder: [], models: [], mesRows: 0, mesFile: '', mesTime: '' },
+  view: 'list', selectedModel: '', filterModel: 'ALL', search: '', onlyUnmatched: false,
+  nickname: '', models: DEFAULT_MODELS.slice(), syncMs: 60000, mesDir: '',
+  editingKey: null, batchDelMode: false, selRecords: new Set(),
+  lastSync: '', bannerTimer: 0
+};
+
+/* ================= 工具 ================= */
+function getOperator(){ return state.nickname || '未命名'; }
+function nowStr(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0'); }
+function fmtTime(s){
+  if(!s) return '';
+  const d=new Date(s); if(isNaN(d)) return String(s).slice(0,16);
+  const mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+  const hh=String(d.getHours()).padStart(2,'0'), mi=String(d.getMinutes()).padStart(2,'0');
+  return `${mm}-${dd} ${hh}:${mi}`;
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function normBody(s){
+  return String(s==null?'':s).replace(/\D/g,'').replace(/^0+/,'').padStart(6,'0');
+}
+function toast(msg, kind){
+  const el=$('toast'); el.textContent=msg; el.className='toast show '+(kind||'');
+  clearTimeout(state.bannerTimer); state.bannerTimer=setTimeout(()=>{ el.className='toast'; },2600);
+}
+function showBanner(msg){ const b=$('banner'); b.textContent=msg; b.classList.add('show'); }
+function hideBanner(){ $('banner').classList.remove('show'); }
+function setSyncUI(kind, text){
+  const p=$('syncPill'); p.className='sync-pill '+(kind==='loading'?'loading':kind==='error'?'error':'');
+  $('syncText').textContent=text;
+}
+function syncFreqLabel(ms){
+  const min=ms/60000;
+  return min>=60 ? ('每 '+(min/60)+' 小时') : ('每 '+min+' 分钟');
+}
+function applyTheme(){
+  const t=localStorage.getItem(LS.theme)||'light';
+  document.documentElement.setAttribute('data-theme',t);
+  $('themeVal').textContent=t==='dark'?'深色':'浅色';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', t==='dark'?'#0b1220':'#2563eb');
+}
+function mesSyncDate(){
+  const f=state.meta.mesFile||'';
+  const m=f.match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/);
+  if(m) return m[1]+'.'+m[2]+'.'+m[3]+' '+m[4]+':'+m[5];
+  if(state.meta.mesTime && !isNaN(new Date(state.meta.mesTime))){
+    const d=new Date(state.meta.mesTime);
+    return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  return '—';
+}
+function saveLocal(){
+  try{
+    localStorage.setItem(LS.cache, JSON.stringify({
+      rows: state.rows.slice(-3000), meta: state.meta, selectedModel: state.selectedModel
+    }));
+  }catch(e){}
+}
+function loadLocal(){
+  state.nickname = localStorage.getItem(LS.nickname) || ('同事'+Math.floor(1000+Math.random()*9000));
+  localStorage.setItem(LS.nickname, state.nickname);
+  try{
+    const m=JSON.parse(localStorage.getItem(LS.models)||'null');
+    if(Array.isArray(m) && m.length) state.models=m.map(x=>String(x).toUpperCase().trim()).filter(Boolean);
+  }catch(e){}
+  if(!state.models.length) state.models=DEFAULT_MODELS.slice();
+  state.selectedModel=state.models[0];
+  const ms=Number(localStorage.getItem(LS.syncMs));
+  state.syncMs=SYNC_OPTIONS.includes(ms)?ms:60000;
+  try{
+    const c=JSON.parse(localStorage.getItem(LS.cache)||'null');
+    if(c && Array.isArray(c.rows)){ state.rows=c.rows; state.meta=c.meta||state.meta; if(c.selectedModel) state.selectedModel=c.selectedModel; }
+  }catch(e){}
+  $('nicknameVal').textContent=state.nickname;
+  $('syncFreqVal').textContent=syncFreqLabel(state.syncMs);
+  $('modelsVal').textContent=state.models.join(' / ');
+  $('mesDirVal').textContent=state.mesDir||DEFAULT_MES_DIR;
+  applyTheme();
+}
+
+/* =============== 云服务（Supabase REST） ================= */
+function supaHeaders(extra){
+  return Object.assign({
+    'apikey': CFG.supabaseAnonKey || '',
+    'Authorization': 'Bearer ' + (CFG.supabaseAnonKey || ''),
+    'Accept': 'application/json'
+  }, extra || {});
+}
+function supaUrl(path){ return String(CFG.supabaseUrl || '').replace(/\/$/,'') + path; }
+function initCloud(){
+  if(!CFG.supabaseUrl || !CFG.supabaseAnonKey){
+    setSyncUI('error','未配置'); showBanner('请填写 config.js 中的 Supabase URL 与 anon key。'); return false;
+  }
+  state.cloudReady=true; setSyncUI('loading','连接中'); return true;
+}
+function friendlyErr(e){
+  if(!e) return '未知错误';
+  const m=String(e.message||e);
+  if(/fetch|network|Failed|timeout/i.test(m)) return '网络连接异常';
+  if(String(e.code||'').includes('42501')) return '无权限操作';
+  return m;
+}
+async function cloudSelect(){
+  const r=await fetch(supaUrl('/rest/v1/'+TABLE+'?select=*&order=id.asc&limit=10000'),{headers:supaHeaders()});
+  if(!r.ok) throw new Error('读取失败 HTTP '+r.status+' '+(await r.text()).slice(0,160));
+  return await r.json();
+}
+async function cloudInsert(payload){
+  const r=await fetch(supaUrl('/rest/v1/'+TABLE),{
+    method:'POST',
+    headers:supaHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),
+    body:JSON.stringify(payload)
+  });
+  if(!r.ok) throw new Error('写入失败 HTTP '+r.status+' '+(await r.text()).slice(0,160));
+}
+async function cloudWrite(fn){
+  if(!state.cloudReady){ toast('云端未连接，请检查网络后刷新','err'); return false; }
+  state.pending++; setSyncUI('loading','提交中');
+  try{ await fn(); return true; }
+  catch(e){ console.warn('cloudWrite:',e && e.message); toast('提交失败：'+friendlyErr(e),'err'); return false; }
+  finally{ state.pending--; setTimeout(()=>cloudPull(true),0); }
+}
+async function cloudPull(silent){
+  if(!state.cloudReady || state.syncing || state.pending>0) return false;
+  state.syncing=true; setSyncUI('loading','同步中');
+  try{
+    state.rows=await cloudSelect();
+    rebuildFromRows();
+    setSyncUI('ok','已同步'); hideBanner(); state.lastSync=nowStr(); $('lastSyncText').textContent='最近同步：'+state.lastSync;
+    saveLocal(); renderAll();
+    return true;
+  }catch(e){
+    console.warn('cloudPull:',e && e.message);
+    setSyncUI('error','同步失败');
+    if(!silent) toast('云端同步失败：'+friendlyErr(e),'err');
+    return false;
+  }finally{ state.syncing=false; }
+}
+function applySyncInterval(){
+  clearInterval(state.syncTimer);
+  state.syncTimer=setInterval(()=>{ if(!document.hidden) cloudPull(true); }, state.syncMs);
+  $('syncFreqVal').textContent=syncFreqLabel(state.syncMs);
+}
+
+/* ================= 事件流重放（append-only） ================= */
+function rebuildFromRows(){
+  const entries=new Map(), mes=new Map(), hiddenRec=new Set(), records=[];
+  let meta={ stationOrder:[], models:[], mesRows:0, mesFile:'', mesTime:'' };
+  let mesDir='';
+  for(const r of state.rows){
+    if(r.action==='record_del' && r.target_id!=null) hiddenRec.add(Number(r.target_id));
+  }
+  for(const r of state.rows){
+    if(r.action==='mesdir' && r.mes_dir){ mesDir=String(r.mes_dir).trim(); continue; }
+    const k=String(r.entry_key||'');
+    if(r.action==='add' && k){
+      if(!entries.has(k)){
+        entries.set(k,{
+          key:k, model:String(r.model||''), bodyNo:String(r.body_no||''),
+          createdBy:r.operator||'', createdAt:r.created_at||'',
+          remark:'', remarkBy:'', remarkAt:'', deleted:false
+        });
+      }
+      if(!hiddenRec.has(Number(r.id))){
+        records.push({
+          id:Number(r.id), key:k, model:String(r.model||''), bodyNo:String(r.body_no||''),
+          operator:r.operator||'', createdAt:r.created_at||''
+        });
+      }
+    }else if(r.action==='remark' && k){
+      const e=entries.get(k);
+      if(e){ e.remark=String(r.remark||''); e.remarkBy=r.operator||''; e.remarkAt=r.created_at||''; }
+    }else if(r.action==='delete' && k){
+      const e=entries.get(k); if(e) e.deleted=true;
+    }else if(r.action==='mes' && k){
+      mes.set(k,{
+        station:String(r.station||''), stationOrder:Number(r.station_order),
+        wo:String(r.wo||''), extColor:String(r.ext_color||''),
+        reportDate:String(r.report_date||''), mesFile:String(r.mes_file||''),
+        model:String(r.model||''), bodyNo:String(r.body_no||'')
+      });
+    }else if(r.action==='meta'){
+      try{ meta.stationOrder=JSON.parse(r.meta_station_order||'[]'); }catch(e){ meta.stationOrder=[]; }
+      try{ meta.models=JSON.parse(r.meta_models||'[]'); }catch(e){ meta.models=[]; }
+      meta.mesRows=Number(r.meta_mes_rows||0);
+      meta.mesFile=String(r.mes_file||'');
+      meta.mesTime=r.created_at||'';
+    }
+  }
+  records.reverse();
+  state.entries=entries; state.mes=mes; state.meta=meta; state.records=records; state.mesDir=mesDir;
+}
+function currentVehicles(){
+  const order=state.meta.stationOrder||[];
+  const idx=new Map(order.map((s,i)=>[s,i]));
+  const list=[];
+  for(const e of state.entries.values()){
+    if(e.deleted) continue;
+    const m=state.mes.get(e.key);
+    list.push({
+      ...e,
+      matched: !!(m && m.station),
+      station: m?m.station:'',
+      stationOrder: m && Number.isFinite(m.stationOrder) ? m.stationOrder : (idx.has(m?m.station:'')?idx.get(m.station):9999),
+      wo: m?m.wo:'', extColor: m?m.extColor:'', reportDate: m?m.reportDate:'',
+      mesFile: m?m.mesFile:''
+    });
+  }
+  list.sort((a,b)=>{
+    const mc=a.model.localeCompare(b.model,'en');
+    if(mc) return mc;
+    if(a.stationOrder!==b.stationOrder) return a.stationOrder-b.stationOrder;
+    return a.bodyNo.localeCompare(b.bodyNo,'en',{numeric:true});
+  });
+  return list;
+}
+function isSoff(v){
+  if(/已\s*SOFF/i.test(String(v.remark||''))) return true;
+  if(!v.matched || !v.station) return false;
+  const order=state.meta.stationOrder||[];
+  const i=order.indexOf('T190');
+  if(i>=0) return v.stationOrder>=i;
+  return v.station.localeCompare('T190','en')>=0;
+}
+
+/* ================= 解析录入 ================= */
+function parseInput(text){
+  const out=[], seen=new Set();
+  const models=state.models.slice().sort((a,b)=>b.length-a.length).map(escRe);
+  const reKnown=models.length?new RegExp('(?:^|[^A-Z0-9])('+models.join('|')+')\\s*0*(\\d{1,10})','gi'):null;
+  const reGen=/([A-Z0-9]{2,3}?)\s*0*(\d{1,10})/g;
+  const lines=String(text||'').split(/[\r\n,，;；、]+/);
+  for(const line of lines){
+    const up=line.toUpperCase().trim();
+    if(!up) continue;
+    const matches=[];
+    if(reKnown){
+      reKnown.lastIndex=0; let m;
+      while((m=reKnown.exec(up))) matches.push([m[1].toUpperCase(),m[2]]);
+    }
+    if(!matches.length){
+      reGen.lastIndex=0; let m;
+      while((m=reGen.exec(up))){
+        if(!/[A-Z]/.test(m[1])) continue;
+        matches.push([m[1].toUpperCase(),m[2]]);
+      }
+    }
+    for(const [model,body] of matches){
+      const bodyNo=normBody(body);
+      const key=model+'|'+bodyNo;
+      if(seen.has(key)) continue;
+      seen.add(key); out.push({key,model,bodyNo});
+    }
+  }
+  return out;
+}
+async function addVehicles(text){
+  const items=parseInput(text);
+  if(!items.length){ toast('未识别到有效「车型 + 车号」','err'); return 0; }
+  const existing=new Set([...state.entries.entries()].filter(([,e])=>!e.deleted).map(([k])=>k));
+  const fresh=items.filter(x=>!existing.has(x.key));
+  if(!fresh.length){ toast('这些车辆都已在清单中'); return 0; }
+  const operator=getOperator();
+  const ok=await cloudWrite(async()=>{
+    for(const x of fresh){
+      await cloudInsert({ action:'add', entry_key:x.key, model:x.model, body_no:x.bodyNo, operator });
+    }
+  });
+  if(ok) toast('已加入 '+fresh.length+' 台'+(items.length>fresh.length?'（跳过重复 '+(items.length-fresh.length)+' 台）':''),'ok');
+  return ok?fresh.length:0;
+}
+async function cloudDeleteKeys(keys){
+  const r=await fetch(supaUrl('/rest/v1/rpc/pt_delete_keys'),{
+    method:'POST',
+    headers:supaHeaders({'Content-Type':'application/json'}),
+    body:JSON.stringify({keys:keys})
+  });
+  if(!r.ok) throw new Error('删除失败 HTTP '+r.status+' '+(await r.text()).slice(0,160));
+}
+function collectKeysForRecords(recs){
+  // 物理删除该车在云端的所有行（add / mes / remark / 旧记录），确保明细与记录同步消失、云端不留数据
+  const keys=[...new Set(recs.map(r=>r.key).filter(Boolean))];
+  for(const r of state.rows){
+    if(r.action==='record_del' && r.target_id!=null && recs.some(x=>x.id===Number(r.target_id))){
+      const k=String(r.entry_key||''); if(k && !keys.includes(k)) keys.push(k);
+    }
+  }
+  return keys;
+}
+async function deleteRecord(id){
+  const rec=state.records.find(r=>r.id===id);
+  if(!rec) return;
+  if(!confirm('删除 '+rec.model+' '+rec.bodyNo+' ？该车辆将从明细与录入记录中同步移除，云端不留任何数据。')) return;
+  const keys=collectKeysForRecords([rec]);
+  const ok=await cloudWrite(()=>cloudDeleteKeys(keys));
+  if(ok) toast('已同步删除车辆及云端记录','ok');
+}
+async function deleteRecords(ids){
+  const recs=state.records.filter(r=>ids.includes(r.id));
+  if(!recs.length) return;
+  if(!confirm('确认同步删除选中的 '+recs.length+' 条记录？对应车辆将从明细中移除，云端不留任何数据。')) return;
+  const keys=collectKeysForRecords(recs);
+  const ok=await cloudWrite(()=>cloudDeleteKeys(keys));
+  if(ok){
+    state.batchDelMode=false; state.selRecords.clear();
+    $('batchDelBar').classList.add('hidden'); $('btnBatchDelToggle').textContent='批量删除';
+    renderRecords(); toast('已同步删除 '+recs.length+' 条记录及对应车辆','ok');
+  }
+}
+
+/* ================= 图片 OCR（云端视觉模型） ================= */
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('读取图片失败'));
+    reader.onload=()=>{
+      const raw=reader.result;
+      if(file.size<=500*1024){ resolve(raw); return; }
+      const img=new Image();
+      img.onerror=()=>resolve(raw);
+      img.onload=()=>{
+        try{
+          const max=1600, scale=Math.min(1,max/Math.max(img.width,img.height));
+          const c=document.createElement('canvas');
+          c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          resolve(c.toDataURL('image/jpeg',0.85));
+        }catch(e){ resolve(raw); }
+      };
+      img.src=raw;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+let ocrWorker=null;
+async function getOcrWorker(){
+  if(ocrWorker) return ocrWorker;
+  if(!(window.Tesseract && typeof Tesseract.createWorker==='function')) throw new Error('OCR 组件未加载');
+  const base=location.href.replace(/[^/]*$/,'');
+  ocrWorker=await Tesseract.createWorker('eng',1,{
+    workerPath: base+'vendor/worker.min.js',
+    corePath: base+'vendor/tesseract-core-simd-lstm.wasm.js',
+    langPath: base+'vendor',
+    cacheMethod: 'write'
+  });
+  return ocrWorker;
+}
+async function recognizeImage(file){
+  if(!state.cloudReady){ toast('云端未连接，无法识别图片','err'); return; }
+  $('ocrStatus').textContent='识别中…';
+  try{
+    const dataUrl=await fileToDataUrl(file);
+    const w=await getOcrWorker();
+    const {data}=await w.recognize(dataUrl);
+    const text=(data&&data.text)||'';
+    const items=parseInput(text);
+    if(!items.length){ $('ocrStatus').textContent=''; toast('图片中未识别到车型和车号','err'); return; }
+    const cur=$('inpBatch').value.trim();
+    const lines=items.map(x=>x.model+' '+x.bodyNo).join('\n');
+    $('inpBatch').value=cur?(cur+'\n'+lines):lines;
+    updateBatchPreview();
+    $('ocrStatus').textContent='已识别 '+items.length+' 台';
+    toast('已识别 '+items.length+' 台，点「批量加入」确认','ok');
+  }catch(e){
+    console.warn('ocr:',e);
+    $('ocrStatus').textContent='';
+    toast('图片识别失败：'+friendlyErr(e),'err');
+  }
+}
+function updateBatchPreview(){
+  const items=parseInput($('inpBatch').value);
+  $('batchPreview').innerHTML=items.length
+    ? ('识别到 <b>'+items.length+'</b> 台：'+items.slice(0,8).map(x=>esc(x.model+' '+x.bodyNo)).join('、')+(items.length>8?' …':''))
+    : '输入或粘贴图片后自动识别';
+}
+
+/* ================= 渲染 ================= */
+function renderStats(){
+  const list=currentVehicles();
+  $('stTotal').textContent=list.length;
+  $('stSoff').textContent=list.filter(isSoff).length;
+  const c=$('tabCount');
+  c.textContent=list.length; c.classList.toggle('hidden',!list.length);
+}
+function renderModelSelect(){
+  if(!state.models.includes(state.selectedModel)) state.selectedModel=state.models[0]||'';
+  $('selModelText').textContent=state.selectedModel||'—';
+  $('modelOpts').innerHTML=state.models.map(m=>`
+    <button class="opt mono ${m===state.selectedModel?'on':''}" data-model="${esc(m)}">${esc(m)}<span class="tick">${m===state.selectedModel?'✓':''}</span></button>`).join('');
+  $('modelsVal').textContent=state.models.join(' / ');
+}
+function openModelPicker(){
+  renderModelSelect();
+  $('modelMask').classList.add('show');
+}
+function renderFilterChips(){
+  const list=currentVehicles();
+  const models=[...new Set(list.map(v=>v.model))].sort();
+  if(state.filterModel!=='ALL' && !models.includes(state.filterModel)) state.filterModel='ALL';
+  const chips=[`<button class="fchip ${state.filterModel==='ALL'?'on':''}" data-fmodel="ALL">全部 ${list.length}</button>`]
+    .concat(models.map(m=>`<button class="fchip ${state.filterModel===m?'on':''}" data-fmodel="${esc(m)}">${esc(m)} ${list.filter(v=>v.model===m).length}</button>`));
+  $('filterChips').innerHTML=chips.join('');
+}
+function renderList(){
+  if(state.editingKey) return;
+  let list=currentVehicles();
+  if(state.filterModel!=='ALL') list=list.filter(v=>v.model===state.filterModel);
+  if(state.onlyUnmatched) list=list.filter(v=>!v.matched);
+  const q=state.search.trim().toLowerCase();
+  if(q) list=list.filter(v=>[v.model,v.bodyNo,v.station,v.wo,v.extColor,v.reportDate,v.remark,v.remarkBy]
+    .some(x=>String(x||'').toLowerCase().includes(q)));
+  const body=$('listBody'), wrap=$('tableWrap'), empty=$('listEmpty');
+  if(!list.length){
+    wrap.classList.add('hidden'); empty.classList.remove('hidden');
+    $('emptyTitle').textContent=currentVehicles().length?'没有符合条件的车辆':'暂无优先转序车辆';
+    $('emptyDesc').textContent=currentVehicles().length?'试试调整筛选条件':'前往「录入」添加车型 + 车号';
+    body.innerHTML=''; return;
+  }
+  wrap.classList.remove('hidden'); empty.classList.add('hidden');
+  body.innerHTML=list.map(v=>{
+    const soff=isSoff(v);
+    return `<tr class="${v.matched?'':'unmatched'} ${soff?'soff':''}">
+      <td class="col-model"><span class="t-model mono">${esc(v.model)}</span></td>
+      <td class="col-body mono">${esc(v.bodyNo)}</td>
+      <td class="col-station"><span class="t-station mono">${v.matched?esc(v.station||'待匹配'):'待匹配'}</span>${soff?'<span class="t-soff">SOFF</span>':''}</td>
+      <td class="col-wo mono">${esc(v.wo||'')}</td>
+      <td class="col-ext">${esc(v.extColor||'')}</td>
+      <td class="col-date mono">${esc(v.reportDate||'')}</td>
+      <td class="col-remark"><div class="remark-cell">
+        <input class="cell-remark" data-key="${esc(v.key)}" data-orig="${esc(v.remark||'')}" value="${esc(v.remark||'')}" placeholder="">
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function renderRecords(){
+  const el=$('recentList');
+  $('recentCount').textContent=state.records.length;
+  if(!state.records.length){
+    el.innerHTML='<span style="font-size:12px;color:var(--text-3)">暂无录入记录</span>';
+    return;
+  }
+  el.innerHTML=state.records.slice(0,100).map(r=>`<div class="recent-item">
+      ${state.batchDelMode?`<input type="checkbox" class="chk" data-chk="${r.id}" ${state.selRecords.has(r.id)?'checked':''}>`:''}
+      <div class="info" data-recent="${esc(r.key)}" ${state.batchDelMode?'style="cursor:default"':''}>
+        <span class="m mono">${esc(r.model)}</span><span class="b mono">${esc(r.bodyNo)}</span>
+        <span class="meta">${esc(r.operator)}${r.createdAt?' · '+fmtTime(r.createdAt):''}</span>
+      </div>
+      ${state.batchDelMode?'':`<button class="del" data-delrec="${r.id}" aria-label="删除记录" title="删除记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      </button>`}
+    </div>`).join('');
+}
+function renderAll(){
+  $('syncDate').textContent='数据时间：'+mesSyncDate();
+  $('mesDirVal').textContent=state.mesDir||DEFAULT_MES_DIR;
+  renderStats(); renderModelSelect(); renderFilterChips(); renderList(); renderRecords();
+}
+
+/* ================= 备注 / 删除 ================= */
+async function saveCellRemark(input){
+  const key=input.dataset.key, text=input.value.trim(), orig=input.dataset.orig||'';
+  state.editingKey=null;
+  if(text===orig) return;
+  const ok=await cloudWrite(()=>cloudInsert({
+    action:'remark', entry_key:key, remark:text, operator:getOperator()
+  }));
+  if(ok) toast('备注已全员同步','ok');
+}
+/* ================= 导出 ================= */
+function exportCsv(){
+  const list=currentVehicles();
+  if(!list.length){ toast('暂无可导出的明细','err'); return; }
+  const head=['车型','车身号','工位','W/O','外色','报告日期','备注','备注人','备注时间','录入人','匹配状态','已SOFF'];
+  const rows=list.map(v=>[v.model,v.bodyNo,v.station,v.wo,v.extColor,v.reportDate,v.remark,v.remarkBy,
+    v.remarkAt?fmtTime(v.remarkAt):'',v.createdBy,v.matched?'已匹配':'未匹配',isSoff(v)?'是':'否']);
+  const csv=[head,...rows].map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='优先转序车辆明细_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  toast('已导出 '+list.length+' 台','ok');
+}
+
+/* ================= 设置弹层 ================= */
+function openNickname(){
+  $('inpNickname').value=state.nickname;
+  $('nicknameMask').classList.add('show');
+  setTimeout(()=>$('inpNickname').focus(),60);
+}
+function saveNickname(){
+  const v=$('inpNickname').value.trim();
+  if(!v){ toast('请输入昵称','err'); return; }
+  state.nickname=v; localStorage.setItem(LS.nickname,v);
+  $('nicknameVal').textContent=v;
+  $('nicknameMask').classList.remove('show');
+  toast('昵称已保存','ok');
+}
+function openModels(){
+  $('inpModels').value=state.models.join(', ');
+  $('modelsMask').classList.add('show');
+}
+function saveModels(){
+  const raw=$('inpModels').value.toUpperCase();
+  const arr=[...new Set((raw.match(/[A-Z0-9]{2,4}/g)||[]))];
+  if(!arr.length){ toast('请至少填写一个车型','err'); return; }
+  state.models=arr; state.selectedModel=arr[0];
+  localStorage.setItem(LS.models,JSON.stringify(arr));
+  renderModelSelect();
+  $('modelsMask').classList.remove('show');
+  toast('车型已更新','ok');
+}
+function openMesDir(){
+  $('inpMesDir').value=state.mesDir||DEFAULT_MES_DIR;
+  $('mesDirMask').classList.add('show');
+  setTimeout(()=>$('inpMesDir').focus(),60);
+}
+async function saveMesDir(){
+  const v=$('inpMesDir').value.trim().replace(/^["']+|["']+$/g,'').trim();
+  if(!v){ toast('请输入文件夹地址','err'); return; }
+  const ok=await cloudWrite(()=>cloudInsert({
+    action:'mesdir', mes_dir:v, operator:getOperator()
+  }));
+  if(ok){
+    state.mesDir=v;
+    $('mesDirVal').textContent=v;
+    $('mesDirMask').classList.remove('show');
+    toast('MES 数据地址已更新，本机同步器将自动切换','ok');
+  }
+}
+function openSyncOpts(){
+  $('syncOpts').innerHTML=SYNC_OPTIONS.map(ms=>`
+    <button class="opt ${ms===state.syncMs?'on':''}" data-ms="${ms}">${syncFreqLabel(ms)}<span class="tick">${ms===state.syncMs?'✓':''}</span></button>`).join('');
+  $('syncMask').classList.add('show');
+}
+
+/* ================= 事件绑定 ================= */
+function switchView(v){
+  state.view=v;
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.dataset.view===v));
+  document.querySelector('.stats').classList.toggle('hidden', v==='settings');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function bind(){
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  $('btnTheme').addEventListener('click',()=>{
+    localStorage.setItem(LS.theme, document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+    applyTheme();
+  });
+  $('rowTheme').addEventListener('click',()=>$('btnTheme').click());
+  $('rowNickname').addEventListener('click',openNickname);
+  $('btnNicknameCancel').addEventListener('click',()=>$('nicknameMask').classList.remove('show'));
+  $('btnNicknameSave').addEventListener('click',saveNickname);
+  $('rowModels').addEventListener('click',openModels);
+  $('btnModelsCancel').addEventListener('click',()=>$('modelsMask').classList.remove('show'));
+  $('btnModelsSave').addEventListener('click',saveModels);
+  $('rowMesDir').addEventListener('click',openMesDir);
+  $('btnMesDirCancel').addEventListener('click',()=>$('mesDirMask').classList.remove('show'));
+  $('btnMesDirDefault').addEventListener('click',()=>{ $('inpMesDir').value=DEFAULT_MES_DIR; });
+  $('btnMesDirSave').addEventListener('click',saveMesDir);
+  $('rowSync').addEventListener('click',openSyncOpts);
+  $('btnSyncCancel').addEventListener('click',()=>$('syncMask').classList.remove('show'));
+  $('syncOpts').addEventListener('click',e=>{
+    const b=e.target.closest('[data-ms]'); if(!b) return;
+    state.syncMs=Number(b.dataset.ms);
+    localStorage.setItem(LS.syncMs,String(state.syncMs));
+    applySyncInterval();
+    $('syncMask').classList.remove('show');
+    toast('同步频次已设为 '+syncFreqLabel(state.syncMs),'ok');
+  });
+  $('rowRefresh').addEventListener('click',()=>cloudPull(false).then(ok=>toast(ok?'云端已刷新':'刷新失败，请稍后重试',ok?'ok':'err')));
+  $('rowExport').addEventListener('click',exportCsv);
+  $('rowClearCache').addEventListener('click',()=>{
+    if(!confirm('清除本机离线缓存？云端数据不受影响。')) return;
+    localStorage.removeItem(LS.cache);
+    toast('本机缓存已清除','ok'); cloudPull(false);
+  });
+  $('btnModel').addEventListener('click',openModelPicker);
+  $('modelOpts').addEventListener('click',e=>{
+    const b=e.target.closest('[data-model]'); if(!b) return;
+    state.selectedModel=b.dataset.model;
+    $('modelMask').classList.remove('show');
+    renderModelSelect(); saveLocal(); $('inpBody').focus();
+  });
+  $('inpBody').addEventListener('input',()=>{
+    $('btnClearBody').classList.toggle('hidden',!$('inpBody').value);
+  });
+  $('inpBody').addEventListener('blur',()=>{
+    const v=$('inpBody').value.trim();
+    if(v) $('inpBody').value=normBody(v);
+  });
+  $('btnClearBody').addEventListener('click',()=>{ $('inpBody').value=''; $('btnClearBody').classList.add('hidden'); $('inpBody').focus(); });
+  $('btnAdd').addEventListener('click',async()=>{
+    const body=$('inpBody').value.trim();
+    if(!body){ toast('请输入车号','err'); $('inpBody').focus(); return; }
+    if(!state.selectedModel){ toast('请先设置车型','err'); return; }
+    const n=await addVehicles(state.selectedModel+' '+body);
+    if(n){ $('inpBody').value=''; $('btnClearBody').classList.add('hidden'); }
+  });
+  $('inpBody').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnAdd').click(); });
+  $('btnBatchToggle').addEventListener('click',()=>{
+    const box=$('batchBox'); box.classList.toggle('hidden'); $('btnBatchToggle').classList.toggle('open',!box.classList.contains('hidden'));
+    if(!box.classList.contains('hidden')) $('inpBatch').focus();
+  });
+  $('inpBatch').addEventListener('input',updateBatchPreview);
+  $('inpBatch').addEventListener('paste',async e=>{
+    const items=e.clipboardData && e.clipboardData.items;
+    if(!items) return;
+    for(const it of items){
+      if(it.type && it.type.startsWith('image/')){
+        const f=it.getAsFile();
+        if(f){ e.preventDefault(); recognizeImage(f); }
+        return;
+      }
+    }
+  });
+  $('btnPickImage').addEventListener('click',()=>$('inpImage').click());
+  $('inpImage').addEventListener('change',e=>{
+    const f=e.target.files && e.target.files[0];
+    if(f) recognizeImage(f);
+    e.target.value='';
+  });
+  $('btnBatchAdd').addEventListener('click',async()=>{
+    const n=await addVehicles($('inpBatch').value);
+    if(n){ $('inpBatch').value=''; $('ocrStatus').textContent=''; updateBatchPreview(); }
+  });
+  $('btnBatchDelToggle').addEventListener('click',()=>{
+    state.batchDelMode=!state.batchDelMode; state.selRecords.clear();
+    $('batchDelBar').classList.toggle('hidden',!state.batchDelMode);
+    $('btnBatchDelToggle').textContent=state.batchDelMode?'退出批量':'批量删除';
+    renderRecords();
+  });
+  $('btnSelAll').addEventListener('click',()=>{
+    if(state.selRecords.size===state.records.length) state.selRecords.clear();
+    else state.records.forEach(r=>state.selRecords.add(r.id));
+    renderRecords();
+  });
+  $('btnCancelSel').addEventListener('click',()=>$('btnBatchDelToggle').click());
+  $('btnDelSelected').addEventListener('click',()=>deleteRecords([...state.selRecords]));
+  $('recentList').addEventListener('change',e=>{
+    const c=e.target.closest('[data-chk]'); if(!c) return;
+    const id=Number(c.dataset.chk);
+    if(c.checked) state.selRecords.add(id); else state.selRecords.delete(id);
+    $('btnSelAll').textContent=state.selRecords.size===state.records.length?'取消全选':'全选';
+  });
+  $('recentList').addEventListener('click',e=>{
+    if(state.batchDelMode) return;
+    const del=e.target.closest('[data-delrec]');
+    if(del){ deleteRecord(Number(del.dataset.delrec)); return; }
+    const b=e.target.closest('[data-recent]'); if(!b) return;
+    const [model,bodyNo]=b.dataset.recent.split('|');
+    if(state.models.includes(model)){ state.selectedModel=model; renderModelSelect(); }
+    $('inpBody').value=bodyNo;
+    $('btnClearBody').classList.remove('hidden'); $('inpBody').focus();
+  });
+  $('inpSearch').addEventListener('input',e=>{ state.search=e.target.value; renderList(); });
+  $('btnUnmatched').addEventListener('click',()=>{ state.onlyUnmatched=!state.onlyUnmatched; $('btnUnmatched').classList.toggle('on',state.onlyUnmatched); renderList(); });
+  $('filterChips').addEventListener('click',e=>{
+    const b=e.target.closest('[data-fmodel]'); if(!b) return;
+    state.filterModel=b.dataset.fmodel; renderFilterChips(); renderList();
+  });
+  $('listBody').addEventListener('focusin',e=>{
+    const inp=e.target.closest('.cell-remark'); if(inp) state.editingKey=inp.dataset.key;
+  });
+  $('listBody').addEventListener('focusout',e=>{
+    const inp=e.target.closest('.cell-remark'); if(inp) saveCellRemark(inp);
+  });
+  $('listBody').addEventListener('keydown',e=>{
+    if(e.target.classList.contains('cell-remark') && e.key==='Enter'){ e.preventDefault(); e.target.blur(); }
+    if(e.target.classList.contains('cell-remark') && e.key==='Escape'){ e.target.value=e.target.dataset.orig||''; e.target.blur(); }
+  });
+  document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{
+    if(e.target===m) m.classList.remove('show');
+  }));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cloudPull(true); });
+}
+
+/* ================= 启动 ================= */
+loadLocal(); bind(); renderAll(); applySyncInterval();
+if(initCloud()) cloudPull(false);
+</script>
+</body>
+</html>
