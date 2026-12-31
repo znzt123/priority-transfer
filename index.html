@@ -606,7 +606,7 @@ function loadLocal(){
   state.syncMs=SYNC_OPTIONS.includes(ms)?ms:60000;
   try{
     const c=JSON.parse(localStorage.getItem(LS.cache)||'null');
-    if(c && Array.isArray(c.rows)){ state.rows=c.rows; state.meta=c.meta||state.meta; if(c.selectedModel) state.selectedModel=c.selectedModel; }
+    if(c && Array.isArray(c.rows)){ state.rows=c.rows; state.meta=c.meta||state.meta; if(c.selectedModel) state.selectedModel=c.selectedModel; try{ rebuildFromRows(); }catch(e){} }
   }catch(e){}
   $('nicknameVal').textContent=state.nickname;
   $('syncFreqVal').textContent=syncFreqLabel(state.syncMs);
@@ -679,6 +679,14 @@ function applySyncInterval(){
   $('syncFreqVal').textContent=syncFreqLabel(state.syncMs);
 }
 
+/* 网页打开时唤醒电脑本机同步器：仅电脑端可连 127.0.0.1，手机端静默忽略 */
+function wakeLocalSync(){
+  try{
+    fetch('http://127.0.0.1:18923/kick',{mode:'no-cors',cache:'no-store'})
+      .then(()=>setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, 1500))
+      .catch(()=>{});
+  }catch(e){}
+}
 /* ================= 事件流重放（append-only） ================= */
 function rebuildFromRows(){
   const entries=new Map(), mes=new Map(), hiddenRec=new Set(), records=[];
@@ -1215,6 +1223,8 @@ function bind(){
 /* ================= 启动 ================= */
 loadLocal(); bind(); renderAll(); applySyncInterval();
 if(initCloud()) cloudPull(false);
+wakeLocalSync();
+setTimeout(()=>{ if(!document.hidden) cloudPull(true); }, 1200);
 </script>
 </body>
 </html>
