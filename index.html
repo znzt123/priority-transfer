@@ -7,6 +7,20 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<script>
+/* 自动最新版本：固定网址打开时读取 version.txt，自动跳转到带版本号的最新地址，绕过缓存 */
+(function(){
+  var base=location.pathname.replace(/index\.html$/,'');
+  fetch(base+'version.txt?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.text():''})
+    .then(function(v){
+      v=(v||'').trim();
+      if(!v) return;
+      var cur=new URLSearchParams(location.search).get('v');
+      if(cur!==v) location.replace(base+'?v='+encodeURIComponent(v));
+    }).catch(function(){});
+})();
+</script>
 <link rel="preconnect" href="https://ylwkakywrcgomzgdllqm.supabase.co" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
